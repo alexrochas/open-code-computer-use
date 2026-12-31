@@ -179,11 +179,11 @@ if !CommandLine.arguments.contains("--mcp") {
     let trusted = AXIsProcessTrusted()
     let ptBr = Locale.preferredLanguages.first?.hasPrefix("pt-BR") == true
     let dialog = NSAlert()
-    dialog.messageText = trusted ? (ru ? "Универсальный доступ включён" : ptBr ? "Acesso universal ativado (pt-BR)" : "Universal access enabled") : (ru ? "Разрешите управление окнами" : ptBr ? "Permitir controle de janelas (pt-BR)" : "Allow window management")
+    dialog.messageText = trusted ? (ru ? "Универсальный доступ включён" : LS(.messageText)) : (ru ? "Разрешите управление окнами" : LS(.messageText))
     dialog.informativeText = trusted
-        ? (ru ? "Mac Window Control готов к работе с OpenCode. Это окно можно закрыть." : ptBr ? "Mac Window Control pronto para trabalhar com OpenCode. Esta janela pode ser fechada." : "Mac Window Control is ready to work with OpenCode. This window can be closed.")
+        ? (ru ? "Mac Window Control готов к работе с OpenCode. Это окно можно закрыть." : LS(.informativeText))
         : "В разделе «Универсальный доступ» включите Mac Window Control. Если приложения нет в списке, нажмите «+» и выберите Mac Window Control.app в папке /Applications. Это позволит OpenCode читать окна и управлять элементами приложений."
-    dialog.addButton(withTitle:trusted ? (ru ? "Готово" : ptBr ? "Concluido" : "Done") : (ru ? "Открыть настройки" : ptBr ? "Abrir configuracoes" : "Open settings"))
+    dialog.addButton(withTitle:trusted ? (ru ? "Готово" : LS(.doneButton)) : (ru ? "Открыть настройки" : LS(.openSettingsButton)))
     dialog.addButton(withTitle:"Показать в Finder")
     if !trusted { dialog.addButton(withTitle:"Позже") }
     switch dialog.runModal() {

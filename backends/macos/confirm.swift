@@ -2,6 +2,85 @@ import AppKit
 import Carbon.HIToolbox
 
 // A closed MCP pipe must not dismiss a pending Esc decision.
+
+
+// Language detection and localization system
+// Replaces scattered ternary ifs with a clean enum-based approach
+
+import Foundation
+
+enum Language: String {
+    case ru = "ru"
+    case ptBr = "pt-BR"
+    case en = "en-US"
+    
+    static var current: Language {
+        let prefLanguages = Locale.preferredLanguages
+        if let first = prefLanguages.first {
+            if first.hasPrefix("pt-BR") { return .ptBr }
+            if first.hasPrefix("pt") { return .ptBr }
+            if first.hasPrefix("ru") { return .ru }
+        }
+        return .en
+    }
+    
+    var displayName: String {
+        switch self {
+        case .ru: return "Russian"
+        case .ptBr: return "Portuguese (Brazil)"
+        case .en: return "English"
+        }
+    }
+}
+
+enum LocalizedString: String {
+    case pausePrompt = "pause_prompt"
+    case resumeButton = "resume_button"
+    case stopButton = "stop_button"
+    case messageText = "accessibility_message"
+    case informativeText = "accessibility_informative"
+    case doneButton = "done_button"
+    case openSettingsButton = "open_settings_button"
+    
+    func localized() -> String {
+        let language = Language.current
+        
+        switch (language, self) {
+        case (.ru, .pausePrompt): return "Управление приостановлено. Остановить все сессии OpenCode?"
+        case (.ptBr, .pausePrompt): return "Pausa do controle. Parar todas as sessões OpenCode?"
+        case (.en, .pausePrompt): return "Control paused. Stop all OpenCode sessions?"
+            
+        case (.ru, .resumeButton): return "Продолжить"
+        case (.ptBr, .resumeButton): return "Continuar"
+        case (.en, .resumeButton): return "Continue"
+            
+        case (.ru, .stopButton): return "Остановить"
+        case (.ptBr, .stopButton): return "Parar"
+        case (.en, .stopButton): return "Stop"
+            
+        case (.ru, .messageText): return "Универсальный доступ включен"
+        case (.ptBr, .messageText): return "Acesso universal ativado (pt-BR)"
+        case (.en, .messageText): return "Universal access enabled"
+            
+        case (.ru, .informativeText): return "В разделе «Универсальный доступ» включите Mac Window Control. Если приложения нет в списке, нажмите «+» и выберите Mac Window Control.app в папке /Applications. Это позволит OpenCode читать окна и управлять элементами приложamentos."
+        case (.ptBr, .informativeText): return "No seção «Acesso universal» ative o Mac Window Control. Se o aplicativo não estiver na lista, clique em «+» e selecione Mac Window Control.app na pasta /Applications. Isso permitirá que o OpenCode leia janelas e gerencie os elementos dos aplicativos."
+        case (.en, .informativeText): return "In the 'Accessibility' section, enable Mac Window Control. If the app is not in the list, click '+' and select Mac Window Control.app in the /Applications folder. This will allow OpenCode to read windows and manage application elements."
+            
+        case (.ru, .doneButton): return "Готово"
+        case (.ptBr, .doneButton): return "Concluido"
+        case (.en, .doneButton): return "Done"
+            
+        case (.ru, .openSettingsButton): return "Открыть настройки"
+        case (.ptBr, .openSettingsButton): return "Abrir configuracoes"
+        case (.en, .openSettingsButton): return "Open settings"
+        }
+    }
+}
+
+func LS(_ string: LocalizedString) -> String {
+    return string.localized()
+}
+
 signal(SIGPIPE, SIG_IGN)
 let fm = FileManager.default
 let directory = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/OpenCodeComputerUse")
@@ -172,11 +251,11 @@ let decision = Decision()
     let ru = Locale.preferredLanguages.first?.hasPrefix("ru") == true
     let ptBr = Locale.preferredLanguages.first?.hasPrefix("pt-BR") == true
     
-    let text = NSTextField(wrappingLabelWithString:ru ? "Управление приостановлено. Остановить все сессии OpenCode?" : ptBr ? "Pausa do controle. Parar todas as sessões OpenCode?" : "Control paused. Stop all OpenCode sessions?")
+    let text = NSTextField(wrappingLabelWithString: LS(.pausePrompt))
     text.frame = NSRect(x:22,y:66,width:340,height:49)
     text.font = .systemFont(ofSize:15,weight:.medium)
-    let resume = NSButton(title:ru ? "Продолжить" : ptBr ? "Continuar" : "Continue",target:decision,action:#selector(Decision.resumeControl))
-    let stop = NSButton(title:ru ? "Остановить" : ptBr ? "Parar" : "Stop",target:actions,action:#selector(Actions.stop))
+    let resume = NSButton(title: LS(.resumeButton),target:decision,action:#selector(Decision.resumeControl))
+    let stop = NSButton(title: LS(.stopButton),target:actions,action:#selector(Actions.stop))
     resume.frame = NSRect(x:78,y:16,width:136,height:34)
     stop.frame = NSRect(x:218,y:16,width:146,height:34)
     for child in [text,resume,stop] {p.contentView?.addSubview(child)}
@@ -234,7 +313,7 @@ Timer.scheduledTimer(withTimeInterval:backgroundMode ? 0.008 : 0.02,repeats:true
             print("PAUSED")
             fflush(stdout)
         }
-        status.stringValue = team ? "Paused" : "OpenCode  ·  Paused"
+        status.stringValue = team ? "Paused" : LS(.pausePrompt)
         status.textColor = .systemOrange
         last = now
         if !announced {visible = nil}
