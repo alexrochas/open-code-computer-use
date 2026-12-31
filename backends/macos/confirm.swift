@@ -170,11 +170,13 @@ let decision = Decision()
     p.isReleasedWhenClosed = false
     p.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
     let ru = Locale.preferredLanguages.first?.hasPrefix("ru") == true
-    let text = NSTextField(wrappingLabelWithString:ru ? "Управление приостановлено. Остановить все сессии OpenCode?" : "Control paused. Stop all OpenCode sessions?")
+    let ptBr = Locale.preferredLanguages.first?.hasPrefix("pt-BR") == true
+    let pt = Locale.preferredLanguages.first?.hasPrefix("pt") == true && !ptBr
+    let text = NSTextField(wrappingLabelWithString:ru ? "Управление приостановлено. Остановить все сессии OpenCode?" : ptBr ? "Pausa do controle. Parar todas as sessões OpenCode?" : pt ? "Pausa do controle. Parar todas as sessões OpenCode?" : "Control paused. Stop all OpenCode sessions?")
     text.frame = NSRect(x:22,y:66,width:340,height:49)
     text.font = .systemFont(ofSize:15,weight:.medium)
-    let resume = NSButton(title:ru ? "Продолжить" : "Continue",target:decision,action:#selector(Decision.resumeControl))
-    let stop = NSButton(title:ru ? "Остановить" : "Stop",target:actions,action:#selector(Actions.stop))
+    let resume = NSButton(title:ru ? "Продолжить" : ptBr ? "Continuar" : pt ? "Continuar" : "Continue",target:decision,action:#selector(Decision.resumeControl))
+    let stop = NSButton(title:ru ? "Остановить" : ptBr ? "Parar" : pt ? "Parar" : "Stop",target:actions,action:#selector(Actions.stop))
     resume.frame = NSRect(x:78,y:16,width:136,height:34)
     stop.frame = NSRect(x:218,y:16,width:146,height:34)
     for child in [text,resume,stop] {p.contentView?.addSubview(child)}
